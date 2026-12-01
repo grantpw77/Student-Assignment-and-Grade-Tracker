@@ -1,0 +1,23 @@
+Commit #1
+Create initial Tkinter application window
+Created the main application window using Python and Tkinter. Added the program title and introductory interface to establish the foundation for future assignment management features.
+
+Commit #2
+Add assignment entry form and task list
+Added an assignment entry field, an Add Assignment button, and a task list. Included validation to prevent users from submitting empty assignment names.
+
+Commit #3
+Add class names, due dates, and assignment table
+Expanded the assignment entry system to include class names and due dates. Added date validation and a table that displays assignment information in an organized format.
+
+Commit #4
+Implement assignment completion tracking
+Added functionality that allows students to select an assignment and mark it as completed. Updated the assignment display to show completion status.
+
+Commit #5
+Add assignment deletion and status filtering
+Added the ability to delete selected assignments and filter assignments based on completion status. These features make managing larger assignment lists easier.
+
+Commit #6
+Implement JSON saving and loading for assignments
+Added JSON file storage so assignment information can be saved between sessions. The application now loads previously saved assignments when it starts.
