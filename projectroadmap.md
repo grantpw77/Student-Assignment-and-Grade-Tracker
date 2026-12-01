@@ -50,3 +50,23 @@ Errors or issues: [None]
 - Add persistent storage using SQLite.
 - Add grade entry and average calculations.
 - Improve the interface and test the application.
+
+## Sprint 2 - Application Development
+
+### Planned Tasks
+
+- [ ] Create the main Tkinter application window
+- [ ] Add assignment entry functionality
+- [ ] Display assignments in a table
+- [ ] Add class names and assignment deadlines
+- [ ] Implement assignment completion tracking
+- [ ] Add assignment deletion and filtering
+- [ ] Save and load assignments using JSON
+
+### Testing and Documentation
+
+- [ ] Test assignment entry and validation
+- [ ] Test completing and deleting assignments
+- [ ] Verify that saved assignments load correctly
+- [ ] Record any bugs and solutions
+- [ ] Verify six meaningful code commits on GitHub
