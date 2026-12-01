@@ -37,6 +37,9 @@ class AssignmentTracker:
             self.tree.heading(key, text=heading)
             self.tree.column(key, width=width, anchor="w")
         self.tree.pack(fill="both", expand=True, pady=8)
+        actions = ttk.Frame(outer)
+        actions.pack(fill="x", pady=(4, 0))
+        ttk.Button(actions, text="Mark Completed", command=self.mark_completed).pack(side="left", padx=(0, 8))
         self.refresh_list()
 
     def add_assignment(self):
@@ -58,6 +61,20 @@ class AssignmentTracker:
         self.name_entry.delete(0, tk.END)
         self.class_entry.delete(0, tk.END)
         self.date_entry.delete(0, tk.END)
+        self.refresh_list()
+
+    def get_selected_index(self):
+        selected = self.tree.selection()
+        if not selected:
+            messagebox.showinfo("Select an assignment", "Select an assignment from the list first.")
+            return None
+        return int(selected[0])
+
+    def mark_completed(self):
+        index = self.get_selected_index()
+        if index is None:
+            return
+        self.assignments[index]["completed"] = True
         self.refresh_list()
 
     def refresh_list(self):
