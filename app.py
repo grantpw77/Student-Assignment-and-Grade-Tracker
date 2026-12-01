@@ -40,6 +40,13 @@ class AssignmentTracker:
         actions = ttk.Frame(outer)
         actions.pack(fill="x", pady=(4, 0))
         ttk.Button(actions, text="Mark Completed", command=self.mark_completed).pack(side="left", padx=(0, 8))
+        ttk.Button(actions, text="Delete Selected", command=self.delete_selected).pack(side="left", padx=(0, 8))
+        ttk.Label(actions, text="Show:").pack(side="left", padx=(14, 4))
+        self.filter_choice = ttk.Combobox(actions, values=["All", "Pending", "Completed"],
+                                          state="readonly", width=12)
+        self.filter_choice.set("All")
+        self.filter_choice.pack(side="left")
+        self.filter_choice.bind("<<ComboboxSelected>>", lambda event: self.refresh_list())
         self.refresh_list()
 
     def add_assignment(self):
@@ -77,10 +84,22 @@ class AssignmentTracker:
         self.assignments[index]["completed"] = True
         self.refresh_list()
 
+    def delete_selected(self):
+        index = self.get_selected_index()
+        if index is None:
+            return
+        del self.assignments[index]
+        self.refresh_list()
+
     def refresh_list(self):
         for row in self.tree.get_children():
             self.tree.delete(row)
         for index, task in enumerate(self.assignments):
+            chosen = self.filter_choice.get()
+            if chosen == "Pending" and task["completed"]:
+                continue
+            if chosen == "Completed" and not task["completed"]:
+                continue
             self.tree.insert("", "end", iid=str(index), values=(
                 task["name"], task["class"], task["due"] or "Not set",
                 "Completed" if task["completed"] else "Pending"))
