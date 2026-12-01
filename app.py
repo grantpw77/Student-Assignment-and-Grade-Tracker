@@ -1,6 +1,8 @@
 """Student Assignment and Grade Tracker — Sprint 2 incremental build."""
 import tkinter as tk
 from tkinter import ttk, messagebox
+import json
+from pathlib import Path
 
 
 class AssignmentTracker:
@@ -9,6 +11,8 @@ class AssignmentTracker:
         self.root.title("Student Assignment and Grade Tracker")
         self.root.geometry("760x490")
         self.assignments = []
+        self.data_file = Path(__file__).with_name("assignments.json")
+        self.load_assignments()
 
         outer = ttk.Frame(root, padding=18)
         outer.pack(fill="both", expand=True)
@@ -68,6 +72,7 @@ class AssignmentTracker:
         self.name_entry.delete(0, tk.END)
         self.class_entry.delete(0, tk.END)
         self.date_entry.delete(0, tk.END)
+        self.save_assignments()
         self.refresh_list()
 
     def get_selected_index(self):
@@ -82,6 +87,7 @@ class AssignmentTracker:
         if index is None:
             return
         self.assignments[index]["completed"] = True
+        self.save_assignments()
         self.refresh_list()
 
     def delete_selected(self):
@@ -89,6 +95,7 @@ class AssignmentTracker:
         if index is None:
             return
         del self.assignments[index]
+        self.save_assignments()
         self.refresh_list()
 
     def refresh_list(self):
@@ -103,6 +110,23 @@ class AssignmentTracker:
             self.tree.insert("", "end", iid=str(index), values=(
                 task["name"], task["class"], task["due"] or "Not set",
                 "Completed" if task["completed"] else "Pending"))
+
+    def save_assignments(self):
+        try:
+            self.data_file.write_text(json.dumps(self.assignments, indent=2), encoding="utf-8")
+        except OSError as error:
+            messagebox.showerror("Save failed", str(error))
+
+    def load_assignments(self):
+        if not self.data_file.exists():
+            return
+        try:
+            data = json.loads(self.data_file.read_text(encoding="utf-8"))
+            if not isinstance(data, list):
+                raise ValueError("Expected a list of assignments")
+            self.assignments = data
+        except (OSError, ValueError, TypeError) as error:
+            messagebox.showwarning("Could not load assignments", str(error))
 
 
 if __name__ == "__main__":
