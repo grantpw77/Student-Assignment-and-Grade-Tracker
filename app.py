@@ -14,8 +14,59 @@ class AssignmentTracker:
         outer.pack(fill="both", expand=True)
         ttk.Label(outer, text="Student Assignment and Grade Tracker",
                   font=("Arial", 18, "bold")).pack(anchor="w", pady=(0, 12))
-        ttk.Label(outer, text="Welcome! This application will help students organize coursework.").pack(anchor="w")
-        ttk.Label(outer, text="Sprint 2, Stage 1: Create the application window and layout.").pack(anchor="w", pady=12)
+
+        form = ttk.LabelFrame(outer, text="Add an assignment", padding=12)
+        form.pack(fill="x", pady=(0, 12))
+        ttk.Label(form, text="Assignment name:").grid(row=0, column=0, sticky="w")
+        self.name_entry = ttk.Entry(form, width=29)
+        self.name_entry.grid(row=1, column=0, padx=(0, 12), sticky="ew")
+        ttk.Label(form, text="Class:").grid(row=0, column=1, sticky="w")
+        self.class_entry = ttk.Entry(form, width=18)
+        self.class_entry.grid(row=1, column=1, padx=(0, 12), sticky="ew")
+        ttk.Label(form, text="Due date (YYYY-MM-DD):").grid(row=0, column=2, sticky="w")
+        self.date_entry = ttk.Entry(form, width=17)
+        self.date_entry.grid(row=1, column=2, padx=(0, 12), sticky="ew")
+        ttk.Button(form, text="Add Assignment", command=self.add_assignment).grid(row=1, column=3)
+        form.columnconfigure(0, weight=1)
+
+        ttk.Label(outer, text="My assignments", font=("Arial", 12, "bold")).pack(anchor="w")
+        columns = ("assignment", "class", "due", "status")
+        self.tree = ttk.Treeview(outer, columns=columns, show="headings", height=10)
+        for key, heading, width in (("assignment", "Assignment", 215), ("class", "Class", 155),
+                                    ("due", "Due Date", 115), ("status", "Status", 95)):
+            self.tree.heading(key, text=heading)
+            self.tree.column(key, width=width, anchor="w")
+        self.tree.pack(fill="both", expand=True, pady=8)
+        self.refresh_list()
+
+    def add_assignment(self):
+        name = self.name_entry.get().strip()
+        if not name:
+            messagebox.showwarning("Missing assignment", "Please enter an assignment name.")
+            return
+        from datetime import datetime
+        class_name = self.class_entry.get().strip() or "General"
+        due = self.date_entry.get().strip()
+        if due:
+            try:
+                datetime.strptime(due, "%Y-%m-%d")
+            except ValueError:
+                messagebox.showwarning("Invalid date", "Use YYYY-MM-DD for the due date.")
+                return
+        task = {"name": name, "class": class_name, "due": due, "completed": False}
+        self.assignments.append(task)
+        self.name_entry.delete(0, tk.END)
+        self.class_entry.delete(0, tk.END)
+        self.date_entry.delete(0, tk.END)
+        self.refresh_list()
+
+    def refresh_list(self):
+        for row in self.tree.get_children():
+            self.tree.delete(row)
+        for index, task in enumerate(self.assignments):
+            self.tree.insert("", "end", iid=str(index), values=(
+                task["name"], task["class"], task["due"] or "Not set",
+                "Completed" if task["completed"] else "Pending"))
 
 
 if __name__ == "__main__":
